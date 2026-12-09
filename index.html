@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="jlpt words.">
+<meta name="theme-color" content="#f2f1ed">
+<title>jlpt words.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDMincho&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="preload" href="fonts/kr.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="hrow">
+      <h1>jlpt words<i>.</i></h1>
+      <div class="meta"><span id="stat"></span><span class="dday" id="dday"></span></div>
+    </div>
+    <div id="sync"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 단어장 -->
+  <section class="view on" id="v-list">
+    <input class="search" id="q" type="search" placeholder="단어·읽기·뜻 검색" autocomplete="off">
+    <div class="chips" data-g="lv"><span>레벨</span><button data-v="all" class="on">전체</button><button data-v="N5">N5</button><button data-v="N4">N4</button></div>
+    <div class="chips" data-g="st"><span>상태</span><button data-v="all" class="on">전체</button><button data-v="new">새 단어</button><button data-v="dont">몰라요</button><button data-v="unsure">헷갈려요</button><button data-v="know">알아요</button></div>
+    <div class="chips" data-g="kata"><span>문자</span><button data-v="all" class="on">전체</button><button data-v="kata">가타카나</button></div>
+    <div class="bar"><span id="count"></span><span><button id="sortBtn">최근 추가순</button><button id="printBtn">A4 목록</button><button id="printTest">A4 테스트</button></span></div>
+    <div class="list" id="list"></div>
+    <div class="legend"><span><i style="background:var(--line)"></i>새 단어</span><span><i style="background:var(--dont)"></i>몰라요</span><span><i style="background:var(--unsure)"></i>헷갈려요</span><span><i style="background:var(--know)"></i>알아요</span></div>
+  </section>
+
+  <!-- 카드 -->
+  <section class="view" id="v-card">
+    <div class="chips" data-g="clv"><span>레벨</span><button data-v="all" class="on">전체</button><button data-v="N5">N5</button><button data-v="N4">N4</button></div>
+    <div class="chips" data-g="ckata"><span>문자</span><button data-v="all" class="on">전체</button><button data-v="kata">가타카나</button></div>
+    <div class="chips" data-g="face"><span>앞면</span><button data-v="word" class="on">단어</button><button data-v="mean">뜻</button></div>
+    <div class="cardbox" id="cardbox"></div>
+  </section>
+
+  <!-- 설정 -->
+  <section class="view" id="v-set">
+    <div class="sec">
+      <h2>동기화 · GitHub Gist</h2>
+      <label>토큰 (gist 권한)</label>
+      <input class="f" id="tok" type="password" autocomplete="off" placeholder="ghp_…">
+      <label>Gist ID</label>
+      <input class="f" id="gid" autocomplete="off" placeholder="다른 기기에서 만든 ID를 붙여넣기">
+      <div class="btns">
+        <button class="btn pri" id="syncBtn">저장 후 동기화</button>
+        <button class="btn line" id="newGist">새 Gist 만들기</button>
+      </div>
+      <p class="note">첫 기기에서 [새 Gist 만들기] → 나온 ID를 다른 기기에 붙여넣으면 아이폰·아이패드가 같은 단어장을 써요.</p>
+    </div>
+    <div class="sec">
+      <h2>시험일</h2>
+      <input class="f" id="exam" type="date">
+      <p class="note">기본값 2027-07-04 (7월 첫째 일요일). 공식 일정 발표 후 확인해서 바꿔주세요.</p>
+    </div>
+    <div class="sec">
+      <h2>데이터</h2>
+      <div class="btns">
+        <button class="btn line" id="expBtn">JSON 내보내기</button>
+        <button class="btn line" id="impBtn">JSON 가져오기</button>
+      </div>
+      <input type="file" id="impFile" accept=".json,application/json" hidden>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <div class="wrap">
+    <button data-t="list" class="on">단어장</button>
+    <button data-t="card">카드</button>
+    <button data-t="add">추가</button>
+    <button data-t="set">설정</button>
+  </div>
+</nav>
+
+<!-- 추가/수정 -->
+<div class="sheet" id="sheet">
+  <div class="panel">
+    <div class="ptitle"><span id="ptitle">단어 추가</span><button id="pclose">닫기</button></div>
+    <label>단어</label>
+    <input class="f jp" id="fw" placeholder="食べる · テレビ" autocomplete="off" autocapitalize="off">
+    <div class="two">
+      <div><label>읽기 (가나)</label><input class="f jp" id="fr" placeholder="たべる" autocomplete="off" autocapitalize="off"></div>
+      <div><label>한글 발음 (자동)</label><input class="f" id="fko" placeholder="타베루" autocomplete="off"></div>
+    </div>
+    <label>뜻</label>
+    <input class="f" id="fm" placeholder="먹다" autocomplete="off">
+    <label>예문</label>
+    <textarea class="f jp" id="fex" rows="1" placeholder="パンを食べる。"></textarea>
+    <label>예문 뜻</label>
+    <input class="f" id="fexm" placeholder="빵을 먹다." autocomplete="off">
+    <label>레벨</label>
+    <div class="seg" id="flv"><button data-v="N5" class="on">N5</button><button data-v="N4">N4</button></div>
+    <p class="rec" id="frec"></p>
+    <div class="acts">
+      <button class="btn del" id="fdel">삭제</button>
+      <div><button class="btn line" id="fnext">저장 + 다음</button><button class="btn pri" id="fsave">저장</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="print"></div>
+
+<script src="js/app.js"></script>
+
+</body>
+</html>
