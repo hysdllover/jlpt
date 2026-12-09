@@ -169,12 +169,24 @@ if(window.ResizeObserver){const ro=new ResizeObserver(setH);ro.observe($('header
 let edit=null,koTouched=false,lv='N5',delArm=false;
 function setLv(v){lv=v;$$('#flv button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
 $$('#flv button').forEach(b=>b.onclick=()=>setLv(b.dataset.v));
+let fst='new';
+function setSt(v){fst=v;$$('#fst button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
+$$('#fst button').forEach(b=>b.onclick=()=>setSt(b.dataset.v));
+/* 상태 직접 지정: 복습 일정도 함께 맞춤 */
+function applySt(w,st){
+  if((w.st||'new')===st)return;
+  const t=today();
+  if(st==='new'){delete w.st;w.box=0;delete w.due}
+  else if(st==='dont'){w.st='dont';w.box=0;w.due=t}
+  else if(st==='unsure'){w.st='unsure';w.box=Math.min(Math.max(w.box||1,1),2);w.due=t+DAY}
+  else{w.st='know';w.box=Math.max(w.box||0,1);w.due=t+IV[w.box]*DAY}
+  w.u=Date.now()}
 function openSheet(id){
   const w=id?byId(id):null;edit=w?w.id:null;delArm=false;
   $('#ptitle').textContent=w?'단어 수정':'단어 추가';
   $('#fw').value=w?.w||'';$('#fr').value=w?.r||'';$('#fko').value=w?.ko||'';$('#fm').value=w?.m||'';
   $('#fex').value=w?.ex||'';$('#fexm').value=w?.exm||'';
-  setLv(w?.lv||lv);koTouched=!!(w&&w.ko&&w.ko!==kana2ko(w.r||w.w));
+  setLv(w?.lv||lv);setSt(w?.st||'new');koTouched=!!(w&&w.ko&&w.ko!==kana2ko(w.r||w.w));
   $('#fdel').style.visibility=w?'visible':'hidden';$('#fdel').textContent='삭제';
   $('#fnext').style.display=w?'none':'';
   $('#frec').textContent=w?record(w):'';
@@ -197,10 +209,10 @@ function submit(cont){
   const v={w:$('#fw').value.trim(),r:$('#fr').value.trim(),ko:$('#fko').value.trim(),m:$('#fm').value.trim(),ex:$('#fex').value.trim(),exm:$('#fexm').value.trim(),lv};
   if(!v.w||!v.m){toast('단어와 뜻은 꼭 적어주세요');return}
   if(!v.r&&isKana(v.w))v.r=v.w;
-  if(edit){Object.assign(byId(edit),v,{u:Date.now()})}
+  if(edit){const w=byId(edit);Object.assign(w,v,{u:Date.now()});applySt(w,fst)}
   else{
     if(S.words.some(x=>x.w===v.w&&x.r===v.r)){toast('이미 있는 단어예요');return}
-    S.words.push(Object.assign({id:uid(),c:Date.now(),u:Date.now()},v))}
+    const w=Object.assign({id:uid(),c:Date.now(),u:Date.now()},v);applySt(w,fst);S.words.push(w)}
   save();renderHead();renderList();
   if(cont){openSheet();toast('저장했어요')}else{closeSheet();toast('저장했어요')}}
 $('#fsave').onclick=()=>submit(false);
