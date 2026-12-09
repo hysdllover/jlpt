@@ -162,6 +162,8 @@ function tab(t){
   window.scrollTo(0,0)}
 $$('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 WIDE.addEventListener('change',()=>tab(curTab));
+const setH=()=>{const r=document.documentElement.style;r.setProperty('--hh',$('header').offsetHeight+'px');r.setProperty('--nh',$('nav').offsetHeight+'px')};
+if(window.ResizeObserver){const ro=new ResizeObserver(setH);ro.observe($('header'));ro.observe($('nav'))}else setH();
 
 /* ---------- 추가/수정 ---------- */
 let edit=null,koTouched=false,lv='N5',delArm=false;
