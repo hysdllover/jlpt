@@ -9,8 +9,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0;border-radius:0;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--paper);color:var(--ink)}
-body{font-family:var(--kr);font-weight:300;font-size:13px;line-height:1.6;letter-spacing:.01em;min-height:100vh;-webkit-text-size-adjust:100%;
-  background-image:repeating-linear-gradient(0deg,transparent 0 23px,rgba(95,111,134,.06) 23px 24px)}
+body{font-family:var(--kr);font-weight:300;font-size:13px;line-height:1.6;letter-spacing:.01em;min-height:100vh;-webkit-text-size-adjust:100%}
 .jp{font-family:var(--jp);font-weight:400}
 button,input,select,textarea{font:inherit;color:inherit;background:none;border:0;outline:0;-webkit-appearance:none;appearance:none;border-radius:0}
 button{cursor:pointer}
