@@ -321,4 +321,9 @@ async function checkPacks(){
 $('#tok').value=tok();$('#gid').value=gid();$('#exam').value=S.exam;
 renderHead();renderList();tab('list');checkPacks();
 if(tok()&&gid())sync();
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+const APP_V='2026.12.13';$('#ver').textContent='버전 '+APP_V;
+if('serviceWorker' in navigator){
+  const had=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}});
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{}))}
