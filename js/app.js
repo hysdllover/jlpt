@@ -249,7 +249,7 @@ async function sync(){
     S=merge(S,remote);persist();
     await gh('/gists/'+gid(),{method:'PATCH',body:JSON.stringify({files:{[FN]:{content:JSON.stringify(S)}}})});
     const d=new Date();setSync(`동기화 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`);
-    renderHead();renderList();if(cardOn()&&!cur)renderCard();
+    renderHead();renderList();if(cardOn()&&!cur)renderCard();checkPacks();
     $('#exam').value=S.exam;
   }catch(e){setSync(`동기화 실패 (${e.message==='401'?'토큰 확인':e.message==='404'?'Gist ID 확인':e.message})`)}
   syncing=false;if(again){again=false;queueSync()}}
@@ -261,7 +261,7 @@ $('#newGist').onclick=async()=>{
     const g=await gh('/gists',{method:'POST',body:JSON.stringify({description:'jlpt words.',public:false,files:{[FN]:{content:JSON.stringify(S)}}})});
     localStorage.setItem('jlpt.gist',g.id);$('#gid').value=g.id;setSync('Gist 생성 완료');toast('Gist를 만들었어요')}
   catch(e){setSync(`생성 실패 (${e.message})`)}};
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')queueSync()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){queueSync();checkPacks()}});
 
 /* ---------- 시험일 ---------- */
 $('#exam').addEventListener('change',e=>{if(!e.target.value)return;S.exam=e.target.value;S.examU=Date.now();save();renderHead()});
@@ -289,20 +289,36 @@ async function loadPacks(){
     el.innerHTML=ps.length?ps.map(p=>`<div class="pk"><span>${esc(p.title)}<i>${p.n}개</i></span><button class="btn${dn[p.id]?' line':''}" data-id="${esc(p.id)}" data-f="${esc(p.file)}">${dn[p.id]?'다시 추가':'추가'}</button></div>`).join('')
       :'<p class="note">아직 올라온 묶음이 없어요.</p>'}
   catch(e){el.innerHTML='<p class="note">목록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>'}}
-$('#packs').addEventListener('click',async e=>{
-  const b=e.target.closest('button');if(!b)return;b.disabled=true;
+const markPack=id=>{const dn=packDone();dn[id]=Date.now();localStorage.setItem(PK,JSON.stringify(dn))};
+const has=(w,r)=>S.words.some(x=>x.w===w&&(x.r||'')===(r||''));
+async function addPack(b){
+  b.disabled=true;
   try{
     const d=await(await fetch(b.dataset.f,{cache:'no-store'})).json(),lv=d.lv||'N5',now=Date.now();let add=0,dup=0;
     d.words.forEach(([w,r,m],i)=>{
-      if(S.words.some(x=>x.w===w&&(x.r||'')===(r||''))){dup++;return}
+      if(has(w,r)){dup++;return}
       S.words.push({id:uid(),w,r,ko:kana2ko(r||w),m,ex:'',exm:'',lv,c:now-i,u:now});add++});
-    const dn=packDone();dn[b.dataset.id]=now;localStorage.setItem(PK,JSON.stringify(dn));
-    save();renderHead();renderList();loadPacks();
+    markPack(b.dataset.id);
+    save();renderHead();renderList();loadPacks();checkPacks();if(cardOn())startSession();
     toast(dup?`${add}개 추가 · 중복 ${dup}개 건너뜀`:`${add}개 추가했어요`)}
-  catch(x){toast('추가하지 못했어요');b.disabled=false}});
+  catch(x){toast('추가하지 못했어요');b.disabled=false}}
+$('#packs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)addPack(b)});
+$('#pkbar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)addPack(b)});
+/* 단어장 위에 아직 안 넣은 묶음 알림 (이미 다 있으면 조용히 완료 처리) */
+async function checkPacks(){
+  let html='';
+  try{
+    const ps=await(await fetch('packs/index.json',{cache:'no-store'})).json(),dn=packDone();
+    for(const p of ps){
+      if(dn[p.id])continue;
+      const d=await(await fetch(p.file,{cache:'no-store'})).json();
+      if(d.words.every(([w,r])=>has(w,r))){markPack(p.id);continue}
+      html=`<div class="pkbar"><span><small>새 단어 묶음</small>${esc(p.title)}<i>${p.n}개</i></span><button class="btn pri" data-id="${esc(p.id)}" data-f="${esc(p.file)}">추가</button></div>`;break}
+  }catch(e){}
+  $('#pkbar').innerHTML=html}
 
 /* ---------- 시작 ---------- */
 $('#tok').value=tok();$('#gid').value=gid();$('#exam').value=S.exam;
-renderHead();renderList();tab('list');
+renderHead();renderList();tab('list');checkPacks();
 if(tok()&&gid())sync();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
