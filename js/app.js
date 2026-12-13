@@ -159,6 +159,7 @@ function tab(t){
   $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));
   if(t==='card'||dual)startSession();
+  if(t==='set')loadPacks();
   window.scrollTo(0,0)}
 $$('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 WIDE.addEventListener('change',()=>tab(curTab));
@@ -277,6 +278,28 @@ $('#impFile').onchange=async e=>{
   try{const d=JSON.parse(await f.text());if(!Array.isArray(d.words))throw 0;S=merge(S,d);save();renderHead();renderList();toast(`가져왔어요 · ${S.words.length}개`)}
   catch(x){toast('파일 형식이 맞지 않아요')}
   e.target.value=''};
+
+/* ---------- 단어 묶음 ---------- */
+const PK='jlpt.packs';
+const packDone=()=>{try{return JSON.parse(localStorage.getItem(PK))||{}}catch(e){return{}}};
+async function loadPacks(){
+  const el=$('#packs');
+  try{
+    const ps=await(await fetch('packs/index.json',{cache:'no-store'})).json(),dn=packDone();
+    el.innerHTML=ps.length?ps.map(p=>`<div class="pk"><span>${esc(p.title)}<i>${p.n}개</i></span><button class="btn${dn[p.id]?' line':''}" data-id="${esc(p.id)}" data-f="${esc(p.file)}">${dn[p.id]?'다시 추가':'추가'}</button></div>`).join('')
+      :'<p class="note">아직 올라온 묶음이 없어요.</p>'}
+  catch(e){el.innerHTML='<p class="note">목록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>'}}
+$('#packs').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;b.disabled=true;
+  try{
+    const d=await(await fetch(b.dataset.f,{cache:'no-store'})).json(),lv=d.lv||'N5',now=Date.now();let add=0,dup=0;
+    d.words.forEach(([w,r,m],i)=>{
+      if(S.words.some(x=>x.w===w&&(x.r||'')===(r||''))){dup++;return}
+      S.words.push({id:uid(),w,r,ko:kana2ko(r||w),m,ex:'',exm:'',lv,c:now-i,u:now});add++});
+    const dn=packDone();dn[b.dataset.id]=now;localStorage.setItem(PK,JSON.stringify(dn));
+    save();renderHead();renderList();loadPacks();
+    toast(dup?`${add}개 추가 · 중복 ${dup}개 건너뜀`:`${add}개 추가했어요`)}
+  catch(x){toast('추가하지 못했어요');b.disabled=false}});
 
 /* ---------- 시작 ---------- */
 $('#tok').value=tok();$('#gid').value=gid();$('#exam').value=S.exam;
