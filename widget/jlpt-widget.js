@@ -5,7 +5,7 @@
 const APP_URL = 'https://hysdllover.github.io/jlpt/';
 const FILE = 'jlpt-words.json';
 const KEY = 'jlpt.gist', KEY_T = 'jlpt.token';
-const REFRESH_MIN = 30;
+const HOUR = 3600e3; // 단어 바뀌는 간격: 1시간
 
 // 색: [라이트, 다크]
 const PAL = {
@@ -74,7 +74,10 @@ function pick(words) {
   const ws = words.filter(w => w && w.w && w.m);
   if (!ws.length) return null;
   const total = ws.reduce((s, w) => s + WEIGHT[w.st || 'new'], 0);
-  let r = Math.random() * total;
+  // 같은 1시간 동안은 같은 단어 (시각 기반 난수)
+  let x = Math.floor(Date.now() / HOUR) * 2654435761 % 4294967296;
+  x = (x ^ (x >>> 15)) * 2246822519 % 4294967296; x = (x ^ (x >>> 13)) >>> 0;
+  let r = (x / 4294967296) * total;
   for (const w of ws) { r -= WEIGHT[w.st || 'new']; if (r <= 0) return w; }
   return ws[ws.length - 1];
 }
@@ -196,7 +199,7 @@ function message(w, s) {
 const fam = config.widgetFamily || 'medium';
 const w = new ListWidget();
 w.url = APP_URL;
-w.refreshAfterDate = new Date(Date.now() + REFRESH_MIN * 60e3);
+w.refreshAfterDate = new Date((Math.floor(Date.now() / HOUR) + 1) * HOUR + 30e3); // 다음 정각 직후
 
 const cr = await creds();
 const res = cr.id ? await loadData(cr) : null;
