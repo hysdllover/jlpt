@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2f1ed">
+<title>jlpt words. · 위젯</title>
+<link rel="stylesheet" href="css/app.css">
+<style>
+.guide{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 40px)}
+.guide h1{margin-bottom:4px}
+.guide .lead{font-size:12px;color:var(--sub);margin-bottom:18px}
+.guide ol{list-style:none;counter-reset:s;border-top:1px solid var(--ink)}
+.guide li{counter-increment:s;display:grid;grid-template-columns:28px 1fr;gap:8px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}
+.guide li::before{content:counter(s,decimal-leading-zero);font-size:11px;color:var(--blue);padding-top:2px}
+.guide li b{font-weight:400;color:var(--ink);border-bottom:1px solid var(--line)}
+.guide li small{display:block;font-size:11px;color:var(--sub);margin-top:2px}
+.guide .codebar{display:flex;justify-content:space-between;align-items:baseline;margin-top:24px;font-size:11px;color:var(--sub)}
+.guide pre{margin-top:6px;border:1px solid var(--line);background:var(--sheet);padding:12px;max-height:280px;overflow:auto;font:11px/1.5 ui-monospace,Menlo,monospace;white-space:pre;-webkit-overflow-scrolling:touch}
+.guide a{color:var(--blue)}
+@media print{.guide pre{max-height:none;white-space:pre-wrap;font-size:7pt}.guide .btn{display:none}}
+</style>
+</head>
+<body>
+<div class="guide">
+  <h1>jlpt words<i>.</i> 위젯</h1>
+  <p class="lead">홈 화면·잠금 화면에 단어 1개와 시험 D-day를 보여줘요. 아이폰·아이패드 각각 한 번씩 설정하세요.</p>
+  <ol>
+    <li><div>App Store에서 <b>Scriptable</b> 설치 <small>무료 앱이에요.</small></div></li>
+    <li><div>아래 [코드 복사] 누르기</div></li>
+    <li><div>Scriptable 열기 → 오른쪽 위 <b>+</b> → 붙여넣기 <small>위쪽 제목을 눌러 이름을 「jlpt words」로 바꾸면 찾기 쉬워요.</small></div></li>
+    <li><div>오른쪽 아래 <b>▶</b> 실행 → Gist ID 붙여넣고 저장 <small>Gist ID는 단어장 앱 [설정 → 동기화]의 [Gist ID 복사]로 복사해요.</small></div></li>
+    <li><div>홈 화면 빈 곳 길게 누르기 → 왼쪽 위 <b>편집</b> → <b>위젯 추가</b> → Scriptable → 크기 선택</div></li>
+    <li><div>추가한 위젯 길게 누르기 → <b>위젯 편집</b> → Script에서 <b>jlpt words</b> 선택 <small>잠금 화면도 같은 방법으로 추가할 수 있어요.</small></div></li>
+  </ol>
+  <p class="lead" style="margin-top:14px">단어는 몰라요·헷갈려요를 우선으로 골라 약 30분마다 바뀌어요(바뀌는 시점은 iOS가 정해요). 앱에서 동기화된 내용이 위젯에 반영돼요.</p>
+  <div class="codebar"><span>위젯 코드</span><button class="btn pri" id="copy">코드 복사</button></div>
+  <pre id="code">불러오는 중…</pre>
+  <p class="lead" style="margin-top:18px"><a href="./">← 단어장으로</a></p>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const code=document.getElementById('code'),t=document.getElementById('toast');
+let src='';
+fetch('widget/jlpt-widget.js',{cache:'no-store'}).then(r=>r.text()).then(s=>{src=s;code.textContent=s}).catch(()=>code.textContent='코드를 불러오지 못했어요.');
+function toast(s){t.textContent=s;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1600)}
+document.getElementById('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(src);toast('복사했어요')}
+  catch(e){const r=document.createRange();r.selectNodeContents(code);const s=getSelection();s.removeAllRanges();s.addRange(r);toast('선택된 코드를 복사하세요')}};
+</script>
+</body>
+</html>

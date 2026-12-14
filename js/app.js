@@ -254,6 +254,9 @@ async function sync(){
   }catch(e){setSync(`동기화 실패 (${e.message==='401'?'토큰 확인':e.message==='404'?'Gist ID 확인':e.message})`)}
   syncing=false;if(again){again=false;queueSync()}}
 function saveKeys(){localStorage.setItem('jlpt.tok',$('#tok').value.trim());localStorage.setItem('jlpt.gist',$('#gid').value.trim())}
+$('#copyGid').onclick=async()=>{
+  const v=$('#gid').value.trim();if(!v){toast('Gist ID가 없어요');return}
+  try{await navigator.clipboard.writeText(v);toast('Gist ID를 복사했어요')}catch(e){$('#gid').select();toast('선택된 ID를 복사하세요')}};
 $('#syncBtn').onclick=()=>{saveKeys();if(!tok()||!gid()){toast('토큰과 Gist ID를 넣어주세요');return}sync()};
 $('#newGist').onclick=async()=>{
   saveKeys();if(!tok()){toast('토큰을 먼저 넣어주세요');return}
@@ -321,7 +324,7 @@ async function checkPacks(){
 $('#tok').value=tok();$('#gid').value=gid();$('#exam').value=S.exam;
 renderHead();renderList();tab('list');checkPacks();
 if(tok()&&gid())sync();
-const APP_V='2026.12.13';$('#ver').textContent='버전 '+APP_V;
+const APP_V='2026.12.14';$('#ver').textContent='버전 '+APP_V;
 if('serviceWorker' in navigator){
   const had=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}});
