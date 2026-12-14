@@ -4,7 +4,7 @@
 
 const APP_URL = 'https://hysdllover.github.io/jlpt/';
 const FILE = 'jlpt-words.json';
-const KEY = 'jlpt.gist';
+const KEY = 'jlpt.gist', KEY_T = 'jlpt.token';
 const REFRESH_MIN = 30;
 
 const C = {
@@ -19,38 +19,43 @@ const C = {
 const JP = s => Font.custom('HiraMinProN-W3', s);
 const KR = s => Font.lightSystemFont(s);
 
-// ---------- Gist ID ----------
-async function gistId() {
-  const p = (args.widgetParameter || '').trim();
-  if (p) return p;
-  if (Keychain.contains(KEY) && !config.runsInApp) return Keychain.get(KEY);
+// ---------- Gist ID · 토큰 ----------
+const kget = k => Keychain.contains(k) ? Keychain.get(k) : '';
+const cleanId = v => { v = (v || '').trim(); const m = v.match(/[0-9a-f]{20,}/i); return m ? m[0] : v; };
+
+async function creds() {
   if (config.runsInApp) {
     const a = new Alert();
-    a.title = 'Gist ID';
-    a.message = '단어장 앱 [설정 → 동기화]의 Gist ID를 붙여넣으세요.';
-    a.addTextField('Gist ID', Keychain.contains(KEY) ? Keychain.get(KEY) : '');
+    a.title = '단어장 연결';
+    a.message = '단어장 앱 [설정 → 동기화]의 Gist ID와 토큰을 붙여넣으세요. 토큰은 비워도 되지만 넣으면 더 안정적이에요.';
+    a.addTextField('Gist ID', kget(KEY));
+    a.addSecureTextField('토큰 ghp_… (선택)', kget(KEY_T));
     a.addAction('저장');
     a.addCancelAction('취소');
     if ((await a.present()) === 0) {
-      const v = a.textFieldValue(0).trim();
-      if (v) { Keychain.set(KEY, v); return v; }
+      const id = cleanId(a.textFieldValue(0)), tok = a.textFieldValue(1).trim();
+      if (id) Keychain.set(KEY, id);
+      if (tok) Keychain.set(KEY_T, tok); else if (Keychain.contains(KEY_T)) Keychain.remove(KEY_T);
     }
-    return Keychain.contains(KEY) ? Keychain.get(KEY) : '';
   }
-  return '';
+  return { id: cleanId(args.widgetParameter) || kget(KEY), tok: kget(KEY_T) };
 }
 
 // ---------- 데이터 (실패하면 마지막 캐시) ----------
 const fm = FileManager.local();
 const cachePath = fm.joinPath(fm.documentsDirectory(), 'jlpt-widget-cache.json');
+const REASON = { 401: '토큰이 맞지 않아요', 403: 'GitHub 요청 제한이에요. 토큰을 넣어주세요', 404: 'Gist ID를 찾을 수 없어요' };
 
-async function loadData(id) {
+async function loadData({ id, tok }) {
   try {
     const req = new Request('https://api.github.com/gists/' + id);
-    req.headers = { Accept: 'application/vnd.github+json' };
+    req.headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'jlpt-words-widget' };
+    if (tok) req.headers.Authorization = 'Bearer ' + tok;
     const g = await req.loadJSON();
+    const code = req.response && req.response.statusCode;
+    if (code && code !== 200) throw new Error(REASON[code] || ('오류 ' + code));
     const f = g.files && g.files[FILE];
-    if (!f) throw new Error('no file');
+    if (!f) throw new Error('Gist에 단어장 파일이 없어요');
     let txt = f.content;
     if (f.truncated) txt = await new Request(f.raw_url).loadString();
     const d = JSON.parse(txt);
@@ -58,7 +63,7 @@ async function loadData(id) {
     return d;
   } catch (e) {
     if (fm.fileExists(cachePath)) return JSON.parse(fm.readString(cachePath));
-    return null;
+    return { error: e.message || String(e) };
   }
 }
 
@@ -192,8 +197,10 @@ const w = new ListWidget();
 w.url = APP_URL;
 w.refreshAfterDate = new Date(Date.now() + REFRESH_MIN * 60e3);
 
-const id = await gistId();
-const data = id ? await loadData(id) : null;
+const cr = await creds();
+const res = cr.id ? await loadData(cr) : null;
+const err = res && res.error;
+const data = res && !err ? res : null;
 const word = data && Array.isArray(data.words) ? pick(data.words) : null;
 const dd = data ? dday(data.exam) : '';
 
@@ -202,8 +209,8 @@ if (fam.startsWith('accessory')) {
 } else {
   w.backgroundColor = C.bg;
   w.setPadding(14, 16, 14, 16);
-  if (!id) message(w, 'Scriptable 앱에서 이 스크립트를 한 번 실행해 Gist ID를 입력하세요.');
-  else if (!data) message(w, '단어장을 불러오지 못했어요. Gist ID와 인터넷 연결을 확인하세요.');
+  if (!cr.id) message(w, 'Scriptable 앱에서 이 스크립트를 한 번 실행해 Gist ID를 입력하세요.');
+  else if (!data) message(w, '불러오지 못했어요 · ' + (err || '인터넷 연결을 확인하세요'));
   else if (!word) message(w, '아직 단어가 없어요.');
   else if (fam === 'small') small(w, word, dd);
   else if (fam === 'large' || fam === 'extraLarge') large(w, word, dd);
