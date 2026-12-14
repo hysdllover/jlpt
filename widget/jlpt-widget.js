@@ -16,7 +16,7 @@ const C = {
   line: Color.dynamic(new Color('#d6d9df'), new Color('#3a3f48')),
   dont: new Color('#8a525c'), unsure: new Color('#9a8762'), know: new Color('#5d7d84')
 };
-const JP = s => Font.custom('HiraMinProN-W3', s);
+const JP = s => new Font('HiraMinProN-W3', s);
 const KR = s => Font.lightSystemFont(s);
 
 // ---------- Gist ID · 토큰 ----------
