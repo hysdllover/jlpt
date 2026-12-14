@@ -24,9 +24,12 @@
 <body>
 <div class="guide">
   <h1>jlpt words<i>.</i> 위젯</h1>
-  <p class="lead">홈 화면·잠금 화면에 단어 1개와 시험 D-day를 보여줘요. 아이폰·아이패드 각각 한 번씩 설정하세요.</p>
+  <p class="lead">홈 화면·잠금 화면에 단어 1개와 시험 D-day를 보여줘요. 아이폰·아이패드 각각 한 번씩 설정하세요. 이미 위젯을 쓰고 있다면 02(글꼴)와 03~04(코드 교체)만 하면 돼요.</p>
   <ol>
     <li><div>App Store에서 <b>Scriptable</b> 설치 <small>무료 앱이에요.</small></div></li>
+    <li><div><b>글꼴 설치</b> · 아래 [글꼴 프로파일 받기] → 허용 → <b>설정 앱</b> 맨 위 「프로파일이 다운로드됨」 → 설치
+      <small>위젯을 앱과 같은 글꼴로 보여주기 위한 글꼴 2개예요. 「확인되지 않음」 표시는 개인이 만든 프로파일이라 그래요. 설정 앱에 안 뜨면 <b>파일 앱 → 다운로드</b>에서 jlpt-fonts 파일을 눌러주세요. 지우려면 설정 → 일반 → VPN 및 기기 관리.</small>
+      <div class="btns"><button class="btn line" id="prof">글꼴 프로파일 받기</button></div></div></li>
     <li><div>아래 [코드 복사] 누르기</div></li>
     <li><div>Scriptable 열기 → 오른쪽 위 <b>+</b> → 붙여넣기 <small>위쪽 제목을 눌러 이름을 「jlpt words」로 바꾸면 찾기 쉬워요.</small></div></li>
     <li><div>오른쪽 아래 <b>▶</b> 실행 → <b>Gist ID</b>와 <b>토큰</b> 붙여넣고 저장 <small>단어장 앱 [설정 → 동기화]의 [Gist ID 복사]·[토큰 복사]로 하나씩 복사해요. 토큰을 넣어야 GitHub 요청 제한에 걸리지 않아요. 오류가 나면 위젯에 이유가 표시돼요.</small></div></li>
@@ -43,6 +46,12 @@
 const code=document.getElementById('code'),t=document.getElementById('toast');
 let src='';
 fetch('widget/jlpt-widget.js',{cache:'no-store'}).then(r=>r.text()).then(s=>{src=s;code.textContent=s}).catch(()=>code.textContent='코드를 불러오지 못했어요.');
+document.getElementById('prof').onclick=async e=>{
+  const b=e.target;b.textContent='받는 중… (약 10MB)';b.disabled=true;
+  try{const buf=await(await fetch('widget/jlpt-fonts.mobileconfig')).arrayBuffer();
+    location.href=URL.createObjectURL(new Blob([buf],{type:'application/x-apple-aspen-config'}))}
+  catch(x){location.href='widget/jlpt-fonts.mobileconfig'}
+  setTimeout(()=>{b.textContent='글꼴 프로파일 받기';b.disabled=false},4000)};
 function toast(s){t.textContent=s;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1600)}
 document.getElementById('copy').onclick=async()=>{
   try{await navigator.clipboard.writeText(src);toast('복사했어요')}

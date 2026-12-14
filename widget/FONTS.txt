@@ -1,0 +1,3 @@
+jlpt-fonts.mobileconfig 포함 글꼴
+- BIZ UDMincho Regular — Copyright 2022 The BIZ UDMincho Project Authors, SIL Open Font License 1.1 (https://openfontlicense.org)
+- Griun Myoeun Heullim Light — 앱(fonts/kr.woff2)과 같은 글꼴
