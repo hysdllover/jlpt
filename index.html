@@ -11,7 +11,7 @@
 <title>jlpt words.</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=BIZ+UDMincho&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -35,17 +35,20 @@
   <section class="view on" id="v-list">
     <div id="pkbar"></div>
     <input class="search" id="q" type="search" placeholder="단어·읽기·뜻 검색" autocomplete="off">
-    <div class="chips" data-g="lv"><span>레벨</span><button data-v="all" class="on">전체</button><button data-v="N5">N5</button><button data-v="N4">N4</button></div>
+    <div class="chips" data-g="lv"><span>레벨</span><button data-v="all" class="on">전체</button><button data-v="N5">N5</button><button data-v="N4">N4</button><button data-v="N3">N3</button></div>
     <div class="chips" data-g="st"><span>상태</span><button data-v="all" class="on">전체</button><button data-v="new">새 단어</button><button data-v="dont">몰라요</button><button data-v="unsure">헷갈려요</button><button data-v="know">알아요</button></div>
+    <div class="chips" data-g="yo"><span>읽기</span><button data-v="all" class="on">전체</button><button data-v="음독">음독</button><button data-v="훈독">훈독</button><button data-v="섞임">섞임</button><button data-v="특수">특수</button><button data-v="가나">가나</button></div>
     <div class="chips" data-g="kata"><span>문자</span><button data-v="all" class="on">전체</button><button data-v="kata">가타카나</button></div>
-    <div class="bar"><span id="count"></span><span><button id="sortBtn">최근 추가순</button><button id="printBtn">A4 목록</button><button id="printTest">A4 테스트</button></span></div>
+    <div class="bar"><span id="count"></span><span><button id="sortBtn">최근 추가순</button><button id="printBtn">A4 목록</button><button id="printTest">A4 테스트</button><button id="pickBtn">쓰기 연습지</button></span></div>
+    <div class="pickbar" id="pickbar"><span id="pickN"></span><span><button id="pickAll">보이는 단어 모두</button><button id="pickEnd">닫기</button><button class="go" id="pickGo">인쇄</button></span></div>
     <div class="list" id="list"></div>
     <div class="legend"><span><i style="background:var(--line)"></i>새 단어</span><span><i style="background:var(--dont)"></i>몰라요</span><span><i style="background:var(--unsure)"></i>헷갈려요</span><span><i style="background:var(--know)"></i>알아요</span></div>
   </section>
 
   <!-- 카드 -->
   <section class="view" id="v-card">
-    <div class="chips" data-g="clv"><span>레벨</span><button data-v="all" class="on">전체</button><button data-v="N5">N5</button><button data-v="N4">N4</button></div>
+    <div class="chips" data-g="clv"><span>레벨</span><button data-v="all" class="on">전체</button><button data-v="N5">N5</button><button data-v="N4">N4</button><button data-v="N3">N3</button></div>
+    <div class="chips" data-g="cyo"><span>읽기</span><button data-v="all" class="on">전체</button><button data-v="음독">음독</button><button data-v="훈독">훈독</button><button data-v="섞임">섞임</button><button data-v="특수">특수</button><button data-v="가나">가나</button></div>
     <div class="chips" data-g="ckata"><span>문자</span><button data-v="all" class="on">전체</button><button data-v="kata">가타카나</button></div>
     <div class="chips" data-g="face"><span>앞면</span><button data-v="word" class="on">단어</button><button data-v="mean">뜻</button></div>
     <div class="cardbox" id="cardbox"></div>
@@ -57,6 +60,15 @@
       <h2>단어 묶음</h2>
       <div id="packs"></div>
       <p class="note">공책 단어를 묶음으로 올려두면 [추가] 한 번으로 단어장에 들어가요. 이미 있는 단어는 건너뛰어요.</p>
+    </div>
+    <div class="sec">
+      <h2>예문 · 여러 단어 추가</h2>
+      <p class="note" style="margin-top:0" id="exN"></p>
+      <div class="btns">
+        <button class="btn line" id="exCopy">예문 없는 단어 복사</button>
+        <button class="btn pri" id="bulkOpen">붙여넣어 추가</button>
+      </div>
+      <p class="note">복사한 내용을 Claude에게 보내고, 받은 답을 [붙여넣어 추가]에 넣으면 예문이 채워져요. 교재 사진을 보내고 받은 단어 목록도 같은 곳에 넣어요.</p>
     </div>
     <div class="sec">
       <h2>동기화 · GitHub Gist</h2>
@@ -86,6 +98,7 @@
       </div>
       <input type="file" id="impFile" accept=".json,application/json" hidden>
       <p class="note" id="ver"></p>
+      <p class="note">예상 급수는 공식 목록이 없어 참고용이에요. 급수 단어: Jonathan Waller(tanos.co.uk), CC BY · 한자 읽기: KANJIDIC2(EDRDG), CC BY-SA · 획순: KanjiVG(Ulrich Apel), CC BY-SA 3.0</p>
     </div>
   </section>
 </main>
@@ -102,7 +115,7 @@
 <!-- 추가/수정 -->
 <div class="sheet" id="sheet">
   <div class="panel">
-    <div class="ptitle"><span id="ptitle">단어 추가</span><button id="pclose">닫기</button></div>
+    <div class="ptitle"><span id="ptitle">단어 추가</span><span><button id="fbulk" style="color:var(--blue);margin-right:16px">여러 개 붙여넣기</button><button id="pclose">닫기</button></span></div>
     <label>단어</label>
     <input class="f jp" id="fw" placeholder="食べる · テレビ" autocomplete="off" autocapitalize="off">
     <div class="two">
@@ -113,10 +126,16 @@
     <input class="f" id="fm" placeholder="먹다" autocomplete="off">
     <label>예문</label>
     <textarea class="f jp" id="fex" rows="1" placeholder="パンを食べる。"></textarea>
+    <label>예문 읽기 (가나, 띄어쓰기)</label>
+    <input class="f jp" id="fexr" placeholder="パンを たべる。" autocomplete="off" autocapitalize="off">
+    <p class="kk" id="fexk"></p>
     <label>예문 뜻</label>
     <input class="f" id="fexm" placeholder="빵을 먹다." autocomplete="off">
-    <label>레벨</label>
-    <div class="seg" id="flv"><button data-v="N5" class="on">N5</button><button data-v="N4">N4</button></div>
+    <div class="btns" style="margin-top:6px"><button class="say" id="fsayW" style="margin-left:0">단어 듣기</button><button class="say" id="fsayE">예문 듣기</button></div>
+    <label>레벨 <span id="flvh" style="color:var(--blue)"></span></label>
+    <div class="seg" id="flv"><button data-v="N5" class="on">N5</button><button data-v="N4">N4</button><button data-v="N3">N3</button></div>
+    <label>읽기 분류 <span id="fyoh" style="color:var(--blue)"></span></label>
+    <div class="seg" id="fyo"><button data-v="음독">음독</button><button data-v="훈독">훈독</button><button data-v="섞임">섞임</button><button data-v="특수">특수</button><button data-v="가나">가나</button></div>
     <label>상태</label>
     <div class="seg" id="fst"><button data-v="new" class="on">새 단어</button><button data-v="dont">몰라요</button><button data-v="unsure">헷갈려요</button><button data-v="know">알아요</button></div>
     <p class="rec" id="frec"></p>
@@ -127,9 +146,21 @@
   </div>
 </div>
 
+<!-- 여러 단어 붙여넣기 -->
+<div class="sheet" id="bulk">
+  <div class="panel">
+    <div class="ptitle"><span>여러 단어 추가</span><button id="bclose">닫기</button></div>
+    <label>한 줄에 한 단어 · 단어 / 읽기 / 뜻 / 예문 / 예문 읽기 / 예문 뜻</label>
+    <textarea class="f" id="btx" rows="9" placeholder="学校 / がっこう / 학교&#10;カメラ / カメラ / 카메라" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+    <p class="rec" id="binfo"></p>
+    <div class="acts"><span></span><div><button class="btn pri" id="bsave">추가</button></div></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 <div id="print"></div>
 
+<script src="js/data.js"></script>
 <script src="js/app.js"></script>
 
 </body>
